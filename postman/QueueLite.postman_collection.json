@@ -1,0 +1,271 @@
+{
+  "info": {
+    "name": "QueueLite – Smart Campus Queue Management System",
+    "_postman_id": "8e3b9f0e-4d4a-4b88-9b70-queuelite0001",
+    "description": "Complete Postman collection for testing QueueLite Express + MongoDB REST APIs.\n\nHow to use:\n1. Import this collection into Postman.\n2. Set the collection variable 'baseUrl' to http://localhost:5000 (standalone server) or http://localhost:3000 (unified dev server).\n3. Run 'Student Registration' or 'Student Login' (or 'Staff Login' for staff routes).\n4. Copy the 'token' field from the JSON login response and paste it into the 'jwt' collection variable (or let the included Postman test script save it automatically).\n5. Protected requests automatically attach Authorization: Bearer {{jwt}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "jwt",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ticketId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "health"]
+        },
+        "description": "Verifies Express backend and MongoDB connectivity."
+      }
+    },
+    {
+      "name": "2. Student Registration",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.token) { pm.collectionVariables.set('jwt', data.token); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Aarav Sharma\",\n  \"email\": \"aarav.student@college.edu\",\n  \"password\": \"student123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/register",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "register"]
+        },
+        "description": "Registers a new student account (always assigns role 'student') and stores the returned JWT."
+      }
+    },
+    {
+      "name": "3. Student Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.token) { pm.collectionVariables.set('jwt', data.token); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"aarav.student@college.edu\",\n  \"password\": \"student123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "login"]
+        },
+        "description": "Logs in as a student (or replace credentials with your seeded staff email/password for staff requests) and saves the JWT into {{jwt}}."
+      }
+    },
+    {
+      "name": "4. Current User (Me)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/me",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "me"]
+        },
+        "description": "Verifies the Bearer JWT and returns the authenticated user's basic profile."
+      }
+    },
+    {
+      "name": "5. Generate Token (Student)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.ticket && data.ticket._id) { pm.collectionVariables.set('ticketId', data.ticket._id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "tickets"]
+        },
+        "description": "Generates a new sequential token for the logged-in student and stores its _id in {{ticketId}}."
+      }
+    },
+    {
+      "name": "6. Get My Tickets (Student)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets/my",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "tickets", "my"],
+          "query": [
+            {
+              "key": "status",
+              "value": "completed",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Returns the logged-in student's tickets. Enable the optional status query param to filter by completed, cancelled, waiting, or serving."
+      }
+    },
+    {
+      "name": "7. Get Live Queue",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/queue",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "queue"]
+        },
+        "description": "Returns the currently serving ticket, FIFO waiting list, total waiting count, and average service time."
+      }
+    },
+    {
+      "name": "8. Get Ticket Details",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets/{{ticketId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "tickets", "{{ticketId}}"]
+        },
+        "description": "Fetches full details and timestamps for a specific ticket ID (owner or staff only)."
+      }
+    },
+    {
+      "name": "9. Cancel Waiting Token (Student)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets/{{ticketId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "tickets", "{{ticketId}}"]
+        },
+        "description": "Logically cancels the student's own waiting ticket (changes status to 'cancelled')."
+      }
+    },
+    {
+      "name": "10. Call Next Token (Staff Only)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/queue/call-next",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "queue", "call-next"]
+        },
+        "description": "Staff-only: moves the oldest waiting ticket to 'serving' status. Requires a staff JWT in {{jwt}}."
+      }
+    },
+    {
+      "name": "11. Complete Serving Token (Staff Only)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets/{{ticketId}}/complete",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "tickets", "{{ticketId}}", "complete"]
+        },
+        "description": "Staff-only: marks the currently serving ticket as 'completed' and records completedAt. Requires a staff JWT in {{jwt}}."
+      }
+    }
+  ]
+}

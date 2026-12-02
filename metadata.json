@@ -1,0 +1,6 @@
+{
+  "name": "QueueLite – Smart Campus Queue Management System",
+  "description": "A beginner-friendly MERN stack web application for managing the College Help Desk digital token queue, student wait estimates, and staff counter operations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
