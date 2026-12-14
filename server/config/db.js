@@ -59,7 +59,12 @@ export async function connectDB() {
     return mongoose.connection;
   }
 
+  const isProduction = process.env.NODE_ENV === 'production';
   let mongoUri = process.env.MONGODB_URI ? process.env.MONGODB_URI.trim() : '';
+
+  if (isProduction && !mongoUri) {
+    throw new Error('MONGODB_URI is required in production. In-memory fallback is disabled.');
+  }
 
   if (mongoUri) {
     try {
@@ -67,12 +72,18 @@ export async function connectDB() {
       await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
       console.log(`MongoDB connected: ${mongoose.connection.host}`);
     } catch (error) {
+      if (isProduction) {
+        throw new Error(`MongoDB connection failed in production: ${error.message}`);
+      }
       console.warn(`Could not connect to MONGODB_URI (${error.message}). Falling back to embedded MongoDB.`);
       mongoUri = '';
     }
   }
 
   if (!mongoUri) {
+    if (isProduction) {
+      throw new Error('In-memory MongoDB fallback is disabled in production.');
+    }
     const { MongoMemoryServer } = await import('mongodb-memory-server');
     memoryServer = await MongoMemoryServer.create();
     const memoryUri = memoryServer.getUri('queuelite');

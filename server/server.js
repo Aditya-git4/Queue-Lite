@@ -17,8 +17,8 @@ async function startServer() {
     app.use(notFound);
     app.use(errorHandler);
 
-    app.listen(PORT, () => {
-      console.log(`QueueLite Express server running on http://localhost:${PORT}`);
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`QueueLite Express server running on http://0.0.0.0:${PORT}`);
     });
   } catch (error) {
     console.error('Failed to start QueueLite server:', error.message);

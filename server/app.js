@@ -49,8 +49,8 @@ export function mountApiRoutes(app) {
   // Unit 3 & Unit 4 demonstration endpoint using Express req/res and consumed via native Fetch API
   app.get('/api/health', (req, res) => {
     const isDatabaseConnected = mongoose.connection.readyState === 1;
-    res.status(200).json({
-      status: 'ok',
+    res.status(isDatabaseConnected ? 200 : 503).json({
+      status: isDatabaseConnected ? 'ok' : 'error',
       service: 'QueueLite API',
       queue: 'College Help Desk',
       database: isDatabaseConnected ? 'connected' : 'disconnected',
