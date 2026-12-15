@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchBackendHealth } from '../services/healthService.js';
 import { useAuth } from '../hooks/useAuth.js';
@@ -49,44 +49,12 @@ const BENEFITS = [
 
 export default function LandingPage({ queueTitle = 'College Help Desk' }) {
   const { isAuthenticated, user } = useAuth();
-  const [health, setHealth] = useState({
-    loading: true,
-    status: null,
-    database: null,
-    error: null,
-  });
 
   // Unit 3 Demonstration: Native Fetch API calling GET /api/health on page load
   useEffect(() => {
-    let isMounted = true;
-
-    async function checkApiHealth() {
-      try {
-        const data = await fetchBackendHealth();
-        if (isMounted) {
-          setHealth({
-            loading: false,
-            status: data.status,
-            database: data.database,
-            error: null,
-          });
-        }
-      } catch {
-        if (isMounted) {
-          setHealth({
-            loading: false,
-            status: 'unreachable',
-            database: 'unknown',
-            error: 'Backend API is currently unavailable.',
-          });
-        }
-      }
-    }
-
-    checkApiHealth();
-    return () => {
-      isMounted = false;
-    };
+    fetchBackendHealth().catch(() => {
+      // Silently ignore if backend is waking up from sleep
+    });
   }, []);
 
   const dashboardPath = user?.role === 'staff' ? '/staff' : '/dashboard';
@@ -96,7 +64,7 @@ export default function LandingPage({ queueTitle = 'College Help Desk' }) {
       <section className="ql-hero">
         <div className="container">
           <div className="row align-items-center g-5">
-            <div className="col-lg-7">
+            <div className="col-lg-9">
               <div className="text-secondary small fw-semibold mb-2">
                 {queueTitle} · Digital Token Portal
               </div>
@@ -123,53 +91,6 @@ export default function LandingPage({ queueTitle = 'College Help Desk' }) {
                       Sign In (Student / Staff)
                     </Link>
                   </>
-                )}
-              </div>
-            </div>
-
-            <div className="col-lg-5">
-              <div className="ql-card p-4">
-                <h2 className="h6 fw-semibold mb-3">Help Desk Service Summary</h2>
-                <dl className="row mb-0 small">
-                  <dt className="col-5 text-secondary fw-medium py-2 border-bottom">Active Queue</dt>
-                  <dd className="col-7 text-dark fw-semibold py-2 mb-0 border-bottom text-end">
-                    {queueTitle}
-                  </dd>
-
-                  <dt className="col-5 text-secondary fw-medium py-2 border-bottom">Counter</dt>
-                  <dd className="col-7 text-dark fw-semibold py-2 mb-0 border-bottom text-end">
-                    Help Desk Counter 1
-                  </dd>
-
-                  <dt className="col-5 text-secondary fw-medium py-2 border-bottom">Queue Order</dt>
-                  <dd className="col-7 text-dark fw-semibold py-2 mb-0 border-bottom text-end">
-                    FIFO (Sequential Tokens)
-                  </dd>
-
-                  <dt className="col-5 text-secondary fw-medium py-2 border-bottom">API Service</dt>
-                  <dd className="col-7 py-2 mb-0 border-bottom text-end">
-                    {health.loading ? (
-                      <span className="text-secondary">Checking...</span>
-                    ) : health.status === 'ok' ? (
-                      <span className="text-success fw-semibold">Connected</span>
-                    ) : (
-                      <span className="text-danger fw-semibold">Offline</span>
-                    )}
-                  </dd>
-
-                  <dt className="col-5 text-secondary fw-medium pt-2">Database</dt>
-                  <dd className="col-7 pt-2 mb-0 text-end">
-                    {health.loading ? (
-                      <span className="text-secondary">Checking...</span>
-                    ) : health.database === 'connected' ? (
-                      <span className="text-success fw-semibold">MongoDB Ready</span>
-                    ) : (
-                      <span className="text-danger fw-semibold">Unavailable</span>
-                    )}
-                  </dd>
-                </dl>
-                {health.error && (
-                  <div className="alert alert-warning small mt-3 mb-0 py-2">{health.error}</div>
                 )}
               </div>
             </div>
