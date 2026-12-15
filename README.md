@@ -1,200 +1,147 @@
-# QueueLite – Smart Campus Queue Management System
+<!-- Animated Wave Header -->
+<div align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F2942,50:1D63DC,100:0EA5E9&height=180&section=header&text=QueueLite&fontSize=52&fontColor=ffffff&animation=fadeIn&fontAlignY=35&desc=Smart%20Campus%20Queue%20Management%20System&descAlignY=58&descSize=18" width="100%" alt="QueueLite Animated Header" />
+</div>
 
-QueueLite is a beginner-friendly **MERN Stack** (MongoDB, Express.js, React.js, Node.js) academic web application built for managing a single campus queue: the **College Help Desk** (Counter 1).
+<!-- Animated Typing Tagline -->
+<div align="center">
+  <a href="https://queuelite.onrender.com">
+    <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=20&duration=3000&pause=1000&color=1D63DC&center=true&vCenter=true&width=680&lines=Skip+the+physical+line+at+the+College+Help+Desk.;Atomic+Sequential+Tokens+%C2%B7+Strict+FIFO+Ordering;Built+with+MERN+Stack+%2B+MongoDB+Atlas+%2B+Render" alt="Typing SVG" />
+  </a>
+</div>
 
-Students no longer need to stand in physical lines. They can register, sign in, generate a sequential digital token, track the currently serving token, see how many students are ahead, view an estimated wait time, cancel a waiting token, and review past ticket history. Help desk staff sign in to a dedicated counter dashboard to call the next waiting student in strict FIFO order, complete active tickets, and inspect queue statistics and history.
+<!-- Tech & Live Status Badges -->
+<div align="center">
+
+[![Live Website](https://img.shields.io/badge/Live_Demo-queuelite.onrender.com-1D63DC?style=for-the-badge&logo=render&logoColor=white)](https://queuelite.onrender.com)
+[![API Health](https://img.shields.io/badge/API_Health-200_OK-16A34A?style=for-the-badge&logo=fastapi&logoColor=white)](https://queuelite-api-zq9j.onrender.com/api/health)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Node.js](https://img.shields.io/badge/Node.js-24-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express.js-4-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
+[![MongoDB Atlas](https://img.shields.io/badge/MongoDB_Atlas-M0_Free-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/atlas)
+[![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
+
+</div>
+
+<br />
+
+<!-- Custom Hero Banner Image -->
+<div align="center">
+  <img src="./docs/assets/queuelite-banner.jpg" alt="QueueLite Smart Campus Queue Management System Banner" width="92%" />
+</div>
+
+<br />
+
+---
+
+## Live Deployment
+
+| Service | Platform | Live URL |
+| --- | --- | --- |
+| **Frontend Web App** | Render Static Site (Free) | [https://queuelite.onrender.com](https://queuelite.onrender.com) |
+| **Backend REST API** | Render Web Service (Free · Singapore) | [https://queuelite-api-zq9j.onrender.com/api/health](https://queuelite-api-zq9j.onrender.com/api/health) |
+| **Cloud Database** | MongoDB Atlas (M0 Free · Mumbai) | `queuelite` (`users`, `tickets`, `counters`) |
+
+> **Note:** On Render's Free tier, the backend spins down after 15 minutes of inactivity and wakes up automatically within ~30–50 seconds on the first request.
 
 ---
 
 ## Key Features
 
-### Student Portal
-- Public student registration (`/register`) and login (`/login`)
-- Generate sequential, unique digital tokens (`POST /api/tickets`)
-- Automatic duplicate prevention (one active `waiting` or `serving` ticket per student)
-- Live queue view showing currently serving token, people ahead, and estimated wait time
-- Logical cancellation of waiting tokens (`DELETE /api/tickets/:id`)
-- Ticket details view (`/tickets/:ticketId`) and filterable ticket history (`/dashboard/history?status=completed`)
-
-### Staff Counter Portal
-- Role-protected staff dashboard (`/staff`) and queue history (`/staff/history`)
-- Call the oldest waiting student in FIFO order (`PUT /api/queue/call-next`)
-- Enforced single-serving rule (only one ticket can be `serving` at Counter 1 at a time)
-- Complete the currently serving ticket (`PUT /api/tickets/:id/complete`)
-- Real-time queue metrics calculated from live MongoDB records
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Student Portal</h3>
+      <ul>
+        <li>Public student registration (<code>/register</code>) with forced <code>student</code> role</li>
+        <li>Sequential digital tokens via atomic MongoDB <code>$inc</code> (<code>POST /api/tickets</code>)</li>
+        <li>Duplicate active ticket prevention (<code>409 Conflict</code>)</li>
+        <li>Live queue position &amp; dynamic wait-time estimation (<code>/dashboard/queue</code>)</li>
+        <li>Soft ticket cancellation preserving audit history (<code>DELETE /api/tickets/:id</code>)</li>
+        <li>Filterable history (<code>?status=completed|cancelled</code>) &amp; ticket details (<code>/tickets/:ticketId</code>)</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Staff Counter Portal</h3>
+      <ul>
+        <li>Role-protected Staff Counter Console (<code>/staff</code>) &amp; History (<code>/staff/history</code>)</li>
+        <li>Call oldest waiting student in strict FIFO order (<code>PUT /api/queue/call-next</code>)</li>
+        <li>Enforced single-serving rule at Help Desk Counter 1</li>
+        <li>Complete active ticket with <code>completedAt</code> timestamp (<code>PUT /api/tickets/:id/complete</code>)</li>
+        <li>Live counter metrics &amp; dynamic average service time calculation</li>
+        <li>JWT authentication + <code>bcryptjs</code> password hashing + ownership guards</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Technology Stack
+## System Architecture
 
-- **Frontend:** React.js (JavaScript), HTML5, CSS3, Bootstrap 5, React Router DOM, Axios, Native Fetch API, Vite
-- **Backend:** Node.js, Express.js, dotenv, CORS
-- **Database:** MongoDB, Mongoose
-- **Authentication:** JSON Web Tokens (`jsonwebtoken`) and password hashing (`bcryptjs`)
-- **Testing & Tools:** Postman, Git, VS Code, npm
-
----
-
-## Architecture Overview
-
-```text
-React Frontend (Bootstrap 5 + React Router)
-        │
-        │  Axios (CRUD APIs) / Fetch (/api/health) + Authorization: Bearer <JWT>
-        ▼
-Express.js REST API (Routes → Middleware → Controllers)
-        │
-        │  Mongoose ODM (Schemas, Validation, Atomic $inc)
-        ▼
-MongoDB Database (Users, Tickets, Counters collections)
+```mermaid
+flowchart LR
+    A["React 19 + Vite + Bootstrap 5\n(Render Static Site)"] -->|"HTTPS · Axios & Fetch\nBearer JWT"| B["Node.js + Express REST API\n(Render Web Service)"]
+    B -->|"Mongoose ODM\nAtomic $inc & Queries"| C[("MongoDB Atlas M0\n(users, tickets, counters)")]
 ```
 
 ---
 
-## Project Folder Structure
+## Project Structure & Setup
+
+<details>
+<summary><b>Click to expand Folder Structure</b></summary>
 
 ```text
 QueueLite/
-├── client/                         # Standalone React + Vite frontend
+├── client/                  # React 19 + Vite + Bootstrap 5 frontend
 │   ├── src/
-│   │   ├── components/             # Navbar, ProtectedRoute, TicketCard, StatusBadge, QueueStatsCards, QueueRefreshBar
-│   │   ├── context/                # AuthContext (useContext + useReducer)
-│   │   ├── hooks/                  # useAuth custom hook
-│   │   ├── layouts/                # PublicLayout, StudentLayout, StaffLayout
-│   │   ├── pages/                  # Landing, Login, Register, Student & Staff Dashboards, History, TicketDetails
-│   │   ├── services/               # api.js (Axios), healthService.js (Fetch), authTokenStore.js
-│   │   ├── utils/                  # formatters.js
-│   │   ├── App.jsx                 # React Router routes & lazy loading
-│   │   ├── main.jsx                # Bootstrap 5 & React entry point
-│   │   └── index.css               # Custom college dashboard CSS
-│   ├── index.html
-│   ├── vite.config.js
-│   ├── package.json
-│   └── .env.example
-├── server/                         # Standalone Node.js + Express + Mongoose backend
-│   ├── config/                     # db.js, jwt.js
-│   ├── controllers/                # authController.js, ticketController.js, queueController.js
-│   ├── middleware/                 # authMiddleware.js, roleMiddleware.js, errorMiddleware.js
-│   ├── models/                     # User.js, Ticket.js, Counter.js
-│   ├── routes/                     # authRoutes.js, ticketRoutes.js, queueRoutes.js
-│   ├── scripts/                    # seedStaff.js
-│   ├── utils/                      # generateToken.js
-│   ├── app.js                      # Express app setup + /api/health
-│   ├── server.js                   # Port 5000 standalone server entry
-│   ├── package.json
-│   └── .env.example
-├── docs/                           # Complete MCA Academic & Viva Documentation
-│   ├── PROJECT_OVERVIEW.md
-│   ├── DATABASE_DESIGN.md
-│   ├── API_DOCUMENTATION.md
-│   ├── SYLLABUS_MAPPING.md
-│   ├── NODE_BASICS.md
-│   └── VIVA_PREPARATION.md
-├── postman/
-│   └── QueueLite.postman_collection.json
-├── server.ts                       # Unified full-stack dev launcher (port 3000)
-└── README.md
+│   │   ├── components/      # Navbar, ProtectedRoute, TicketCard, StatusBadge, QueueStatsCards
+│   │   ├── context/         # AuthContext (useContext + useReducer)
+│   │   ├── layouts/         # PublicLayout, StudentLayout, StaffLayout
+│   │   ├── pages/           # Landing, Login, Register, Student & Staff Dashboards, History, Details
+│   │   ├── services/        # api.js (Axios), healthService.js (Fetch), authTokenStore.js
+│   │   └── App.jsx          # React Router v7 routes & lazy loading
+├── server/                  # Node.js + Express + Mongoose backend
+│   ├── config/              # db.js (Atlas + production guard), jwt.js
+│   ├── controllers/         # authController.js, ticketController.js, queueController.js
+│   ├── middleware/          # authMiddleware.js, roleMiddleware.js, errorMiddleware.js
+│   ├── models/              # User.js, Ticket.js, Counter.js
+│   ├── routes/              # authRoutes.js, ticketRoutes.js, queueRoutes.js
+│   └── scripts/             # seedStaff.js
+├── docs/                    # Architecture, API, Database, Viva & Syllabus docs + assets
+├── postman/                 # QueueLite.postman_collection.json (11 requests)
+└── submission/              # MCA ESE Project Report (.docx), Presentation (.pptx) & GitHub Link
 ```
 
----
+</details>
 
-## Prerequisites
+<details>
+<summary><b>Click to expand Local Windows Setup</b></summary>
 
-- **Node.js** v18 or higher (`node -v`)
-- **npm** v9 or higher (`npm -v`)
-- **MongoDB** (Local MongoDB Community Server or MongoDB Atlas connection URI)
-- **Postman** (optional, for importing and testing `postman/QueueLite.postman_collection.json`)
-
----
-
-## Environment Setup
-
-Never commit `.env` files to Git. Copy the provided example files and fill in your own secrets:
-
-### Backend (`server/.env`)
-```env
-PORT=5000
-MONGODB_URI=mongodb://127.0.0.1:27017/queuelite
-JWT_SECRET=replace_with_a_long_random_secret_string
-CLIENT_URL=http://localhost:5173
-STAFF_NAME=Help Desk Coordinator
-STAFF_EMAIL=staff@college.edu
-STAFF_PASSWORD=replace_with_a_strong_staff_password
-```
-
-### Frontend (`client/.env`)
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-> **Development Fallback:** If `MONGODB_URI` is left empty in a sandbox environment where local `mongod` is not installed, `server/config/db.js` automatically starts an embedded MongoDB engine (`mongodb-memory-server`) so real Mongoose models and atomic counters work out of the box.
-
----
-
-## Installation & Running the Application
-
-### Option A: Two Separate Terminals (Standard Local Development)
-
-**Terminal 1 – Start Backend (Port 5000):**
-```bash
-cd server
-npm install
-npm run seed
-npm run dev
-```
-
-**Terminal 2 – Start Frontend (Port 5173):**
-```bash
-cd client
-npm install
-npm run dev
-```
-
-Open `http://localhost:5173` in your browser.
-
-### Option B: Unified Full-Stack Preview (Root Directory, Port 3000)
-
-```bash
-npm install
-npm run dev
-```
-
-Open `http://localhost:3000` in your browser.
-
----
-
-## Creating the Staff Account
-
-Public registration (`/register` and `POST /api/auth/register`) **always** creates accounts with `role: "student"` and never accepts a staff role from the frontend.
-
-You can initialize the staff account in either of two ways:
-
-1. **CLI Seed Script (Recommended for local MongoDB):**
-   Set `STAFF_NAME`, `STAFF_EMAIL`, and `STAFF_PASSWORD` in `.env`, then run:
-   ```bash
-   npm run seed
+1. **Install dependencies:**
+   ```powershell
+   cd server; npm install
+   cd ..\client; npm install
    ```
-   This initializes the `college-helpdesk` Counter document and creates/updates the staff account with a `bcryptjs`-hashed password.
+2. **Configure environment files** (`server/.env` and `client/.env.local` — see [LOCAL_SETUP.md](./LOCAL_SETUP.md)).
+3. **Seed counter & staff user and start servers:**
+   ```powershell
+   # Terminal 1 (Backend on port 5000)
+   cd server
+   npm run seed
+   npm run dev
 
-2. **First-Time Staff Account Setup (Fresh Preview Environment):**
-   If zero staff accounts exist in MongoDB when the app boots, the `/login` page displays a one-time **First-Time Staff Account Setup** card (`POST /api/auth/setup-staff`). Once one staff account is created, the bootstrap route permanently locks itself.
+   # Terminal 2 (Frontend on port 5173)
+   cd client
+   npm run dev
+   ```
+
+</details>
 
 ---
 
-## Testing Guide
-
-1. **Health Check:** Open `/` and confirm the API Service and MongoDB status display **Connected** / **MongoDB Ready** (fetched via native `fetch('/api/health')`).
-2. **Student Workflow:**
-   - Register two students at `/register`.
-   - Generate a token for Student A (`#001`) and Student B (`#002`).
-   - Confirm Student A cannot generate a second active token (`409 Conflict`).
-   - Check `/dashboard/queue` to verify FIFO ordering, people ahead, and estimated wait time.
-   - Open `/tickets/:ticketId` and verify timestamps.
-   - Cancel a waiting token and confirm it appears under `/dashboard/history?status=cancelled`.
-3. **Staff Workflow:**
-   - Sign in as Staff at `/login` (redirects to `/staff`).
-   - Click **Call Next Student** to serve `#001`.
-   - Confirm calling next again while `#001` is serving is blocked (only one ticket serving at a time).
-   - Click **Complete Current Ticket** to mark `#001` as `completed`.
-   - Verify `/staff/history?status=completed` displays the completed record.
-4. **Postman Testing:** Import `postman/QueueLite.postman_collection.json` and run all 11 requests sequentially.
+<!-- Animated Wave Footer -->
+<div align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0EA5E9,50:1D63DC,100:0F2942&height=110&section=footer" width="100%" alt="QueueLite Footer" />
+</div>
